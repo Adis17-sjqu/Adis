@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdisMarkets — макроэкономика США</title>
+<style>
+:root{--bg:#070b14;--card:#0f1626;--line:#1f2a40;--text:#eef2fa;--muted:#8d9ab5;--gold:#e8b64c;--green:#2fd283;--red:#ff5d6c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 420px at 80% -80px,#17264a,transparent),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--gold)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+nav{position:sticky;top:0;z-index:9;background:#070b14ee;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;overflow-x:auto;white-space:nowrap;height:54px}
+nav a{color:var(--muted);text-decoration:none;font-size:13px}nav a:hover{color:var(--text)}
+.logo{font-weight:800;font-size:19px;color:var(--text)!important;margin-right:auto}.logo b{color:var(--gold)}
+.hero{padding:34px 0 8px}h1{font-size:clamp(28px,6vw,46px);line-height:1.1;margin:0 0 10px}h1 span{color:var(--gold)}
+h2{font-size:20px;margin:36px 0 12px}
+.muted,.small{color:var(--muted)}.small{font-size:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.value{font-size:30px;font-weight:800;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.good{color:var(--green)}.bad{color:var(--red)}.mid{color:var(--gold)}
+.alert{border-color:var(--gold);margin-top:16px}
+.bar{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--red),var(--gold),var(--green));position:relative;margin:14px 0 6px}
+.bar i{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:3px;margin-left:-2px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:520px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-size:12px}
+.chart img{width:100%;border-radius:8px;background:#fff;display:block;min-height:120px}
+.tv{height:460px;padding:6px;overflow:hidden}
+.founder{display:flex;gap:18px;align-items:center;border-color:#5a4720;background:linear-gradient(135deg,#1c1708,var(--card) 60%)}
+.mono{flex:0 0 76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#17120a;font-weight:800;font-size:26px}
+footer{padding:30px 0 50px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.founder{align-items:flex-start}.tv{height:400px}}
+label{display:block;margin-top:10px;font-size:13px;color:var(--muted)}input,select{width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#080d18;color:var(--text);font-size:16px}label.c{color:var(--text)}label.c input{width:auto;margin-right:8px}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="logo" href="#top">Adis<b>Markets</b></a><a href="#data">Цифры</a><a href="#score">Оценка</a><a href="#vol">Волатильность</a><a href="#live">Рынок</a><a href="#guide">Что влияет</a><a href="#tools">Инструменты</a><a href="#charts">Графики</a><a href="#about">Основатель</a></div></nav>
+<main class="wrap" id="top">
+<header class="hero">
+  <h1>Макроэкономика США<br><span>без прочерков</span></h1>
+  <div class="muted">Панель Адиса Тургунова для анализа Nasdaq 100</div>
+  <div class="small" id="updated"></div>
+  <div class="card alert" id="alert"></div>
+</header>
+
+<h2 id="data">Ключевые цифры</h2>
+<div class="grid" id="metrics"></div>
+
+<h2 id="score">Макрофон для Nasdaq 100</h2>
+<section class="card">
+  <div class="value" id="score-label"></div>
+  <div class="bar"><i id="score-pin"></i></div>
+  <div class="row small"><span>Давление</span><span>Поддержка</span></div>
+  <div id="factors"></div>
+  <p class="small">Упрощённая модель с простыми порогами. Это не прогноз и не сигнал покупать или продавать.</p>
+</section>
+
+<h2 id="vol">Волатильность и дрейф: S&amp;P 500 и Nasdaq 100</h2>
+<div class="grid" id="vol-box" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+<p class="small">Ожидаемый ход за день = индекс волатильности / √252: примерно в 2 днях из 3 рынок остаётся внутри, но это не гарантия. ES повторяет S&amp;P 500, NQ повторяет Nasdaq 100. Дрейф здесь расчётный: средняя дневная лог-доходность за 20 дней в пересчёте на год. Это не опционный Net Drift (поток премий call и put).</p>
+
+<h2 id="live">Рынок вживую</h2>
+<section class="card tv" id="tv-tape" style="height:90px"></section>
+<div class="small" style="margin:6px 0 10px">Виджеты TradingView работают, когда страница открыта в браузере с интернетом.</div>
+<section class="card tv" id="tv-chart"></section>
+<h2>Тепловая карта Nasdaq 100</h2>
+<section class="card tv" id="tv-heat"></section>
+<h2>Экономический календарь</h2>
+<section class="card tv" id="tv-cal" style="height:560px"></section>
+
+<h2 id="guide">Что на что влияет</h2>
+<div class="card scroll"><table>
+<tr><th>Показатель</th><th>Если выше прогноза</th><th>Если ниже прогноза</th></tr>
+<tr><td><b>CPI, PCE</b> (инфляция)</td><td class="bad">Ставки выше → Nasdaq под давлением</td><td class="good">Обычно поддержка Nasdaq</td></tr>
+<tr><td><b>NFP</b> (рабочие места)</td><td>Сильная экономика, но ФРС может быть жёстче</td><td>Меньше давления по ставке; сильный провал = страх рецессии</td></tr>
+<tr><td><b>Безработица</b></td><td>Плавный рост смягчает ФРС, резкий пугает рынок</td><td>Рынок труда сильный, ставки дольше высокие</td></tr>
+<tr><td><b>Зарплаты</b></td><td class="bad">Риск инфляции</td><td class="good">Инфляционное давление слабее</td></tr>
+<tr><td><b>Ставка ФРС</b></td><td class="bad">Дорогие кредиты, оценки техов падают</td><td class="good">Деньги дешевле, технологии выигрывают</td></tr>
+<tr><td><b>Доходность 10 лет</b></td><td class="bad">Облигации привлекательнее акций</td><td class="good">Поддержка акций роста</td></tr>
+<tr><td><b>GDP</b> (ВВП)</td><td>Прибыль растёт, но возможен перегрев</td><td>Слабее прибыль, зато ждут смягчения</td></tr>
+<tr><td><b>M2</b> (деньги)</td><td>Больше ликвидности, риск инфляции</td><td>Меньше ликвидности</td></tr>
+</table></div>
+<section class="card" style="margin-top:12px"><b>Как действовать в день выхода данных</b>
+<ol><li>Заранее посмотри прогноз в календаре.</li><li>Сравни факт с прогнозом: рынок реагирует на неожиданность.</li><li>Проверь доходность 10-леток: куда она, туда и давление.</li><li>Не входи в первые минуты: движение часто разворачивается.</li></ol></section>
+
+<h2 id="tools">Инструменты трейдера</h2>
+<div class="grid tools">
+<section class="card"><b>Факт против прогноза</b>
+<label>Показатель<select id="s-ind"><option value="inf">CPI / PCE</option><option value="nfp">NFP, тыс.</option><option value="un">Безработица</option><option value="wage">Зарплаты</option><option value="rate">Ставка ФРС</option></select></label>
+<label>Прогноз<input id="s-f" inputmode="decimal"></label><label>Факт<input id="s-a" inputmode="decimal"></label>
+<p id="s-out" class="muted">Введи прогноз из календаря и вышедшее число.</p></section>
+<section class="card"><b>Калькулятор риска</b>
+<label>Депозит, $<input id="r-dep" inputmode="decimal" value="1000"></label>
+<label>Риск на сделку, %<input id="r-pct" inputmode="decimal" value="1"></label>
+<label>Стоп, пунктов<input id="r-stop" inputmode="decimal" value="50"></label>
+<label>$ за пункт на 1 контракт/лот<input id="r-pt" inputmode="decimal" value="2"></label>
+<p id="r-out"></p><p class="small">MNQ: $2 за пункт, NQ: $20. Для CFD смотри спецификацию брокера. Комиссии и проскальзывание не учтены.</p></section>
+<section class="card"><b>Чек-лист перед входом</b>
+<label class="c"><input type="checkbox">Проверил календарь на сегодня</label>
+<label class="c"><input type="checkbox">Знаю прогноз</label>
+<label class="c"><input type="checkbox">Стоп поставлен заранее</label>
+<label class="c"><input type="checkbox">Риск не больше моего лимита</label>
+<label class="c"><input type="checkbox">Не отыгрываюсь после убытка</label>
+<p id="c-out" class="mid"></p></section>
+</div>
+
+<h2 id="charts">Графики (официальные, FRED)</h2>
+<div class="grid" id="fred"></div>
+
+<h2 id="about">Основатель</h2>
+<section class="card founder">
+  <div class="mono">АТ</div>
+  <div><b style="font-size:20px">Адис Тургунов</b><div class="mid">Основатель AdisMarkets</div>
+  <p class="muted" style="margin:8px 0 0">Принцип проекта: сначала факты, потом прогноз, и только потом решение. Рынок не обязан соглашаться, поэтому риск всегда считаем заранее.</p></div>
+</section>
+<footer class="small">AdisMarkets · Источники: BLS, BEA, Federal Reserve, U.S. Treasury, FRED; виджеты TradingView. Информационный проект, не финансовая рекомендация.</footer>
+</main>
+
+<script>
+// Снимок на 10.12.2026. Если рядом есть более новый data.js (его создаёт update_data.py), берётся он.
+const VOL={es:{v:20.73,date:"09.12.2026"},nq:{v:30.50,date:"08.12.2026"}};
+const SNAPSHOT={updated:"2026-12-10T12:00:00Z",note:"снимок, собран вручную",m:{
+ gdp:{v:4.3,prev:2.2,period:"III кв. 2026, вторая оценка"},
+ cpi:{v:3.7,prev:null,period:"сентябрь 2026, г/г"},
+ pce:{v:3.8,prev:3.7,period:"октябрь 2026, г/г"},
+ unrate:{v:4.0,prev:4.1,period:"ноябрь 2026"},
+ nfp:{v:-6,prev:144,period:"ноябрь 2026"},
+ fed:{v:4.25,low:4.00,prev:4.00,period:"решение 9 декабря 2026"},
+ wages:{v:3.0,prev:3.2,period:"ноябрь 2026, г/г"},
+ m2:{v:23.53,yoy:5.9,prev:23.41,period:"октябрь 2026"},
+ y10:{v:4.92,prev:5.01,period:"9 декабря 2026"}}};
+
+const META={
+ gdp:["ВВП, реальный","квартал, годовой темп",v=>(v>0?"+":"")+v.toFixed(1)+"%",v=>v>=2?"good":v<0?"bad":"mid"],
+ cpi:["Инфляция CPI","цель ФРС около 2% (по PCE)",v=>v.toFixed(1)+"%",v=>v>=3?"bad":v<=2.5?"good":"mid"],
+ pce:["Инфляция PCE","главный ориентир ФРС",v=>v.toFixed(1)+"%",v=>v>=3?"bad":v<=2.5?"good":"mid"],
+ unrate:["Безработица","доля рабочей силы",v=>v.toFixed(1)+"%",v=>v>4.5?"bad":"good"],
+ nfp:["NFP, рабочие места","изменение за месяц",v=>(v>0?"+":"")+v+" тыс.",v=>v<0?"bad":v<50?"mid":"good"],
+ fed:["Ставка ФРС","целевой диапазон",(v,d)=>d.low.toFixed(2)+"–"+v.toFixed(2)+"%",v=>v>=4?"bad":v<3?"good":"mid"],
+ wages:["Рост зарплат","средняя почасовая",v=>v.toFixed(1)+"%",v=>v>=4.5?"bad":v<=3.5?"good":"mid"],
+ m2:["Денежная масса M2","сезонно скорр.",v=>"$"+v.toFixed(2)+" трлн",()=>"mid"],
+ y10:["Доходность 10 лет","US Treasury",v=>v.toFixed(2)+"%",v=>v>4.5?"bad":v<3.5?"good":"mid"]};
+
+const el=id=>document.getElementById(id);
+function render(data){
+ const m=data.m;
+ el("updated").textContent="Данные обновлены: "+new Date(data.updated).toLocaleDateString("ru-RU")+" · "+data.note;
+ el("metrics").innerHTML=Object.entries(META).map(([k,[name,hint,fmt,tone]])=>{
+  const d=m[k];
+  const prev=d.prev==null?"":"Было: "+(k==="fed"?(d.prev-.25).toFixed(2)+"–"+d.prev.toFixed(2)+"%":fmt(d.prev,d));
+  const extra=k==="m2"?" · г/г +"+d.yoy.toFixed(1)+"%":"";
+  return `<section class="card"><b>${name}</b><div class="value ${tone(d.v)}">${fmt(d.v,d)}</div><div class="small">${d.period}${extra}</div><div class="small">${prev||hint}</div></section>`}).join("");
+ const sign=(good,bad)=>good?1:bad?-1:0;
+ const f=[
+  ["Инфляция PCE",sign(m.pce.v<=2.5,m.pce.v>=3)],
+  ["Инфляция CPI",sign(m.cpi.v<=2.5,m.cpi.v>=3)],
+  ["Направление ставки ФРС",sign(m.fed.v<m.fed.prev,m.fed.v>m.fed.prev||m.fed.v>=4)],
+  ["Доходность 10 лет",sign(m.y10.v<3.5,m.y10.v>4.5)],
+  ["Рост ВВП",sign(m.gdp.v>=2,m.gdp.v<0)],
+  ["Рынок труда (NFP)",sign(m.nfp.v>=50&&m.nfp.v<=200,m.nfp.v<-50)],
+  ["Зарплаты",sign(m.wages.v<=3.5,m.wages.v>=4.5)],
+  ["Ликвидность M2",sign(m.m2.yoy>3,m.m2.yoy<0)]];
+ const s=f.reduce((a,x)=>a+x[1],0);
+ const [label,cls]=s>=3?["Поддержка","good"]:s>0?["Смешанный, ближе к поддержке","mid"]:s===0?["Нейтральный","mid"]:s>-3?["Смешанный, ближе к давлению","mid"]:["Давление","bad"];
+ el("score-label").textContent=label+" ("+(s>0?"+":"")+s+")";el("score-label").className="value "+cls;
+ el("score-pin").style.left=(50+s/f.length*50)+"%";
+ el("factors").innerHTML=f.map(([n,p])=>`<div class="row"><span>${n}</span><b class="${p>0?"good":p<0?"bad":"mid"}">${p>0?"+1":p<0?"−1":"0"}</b></div>`).join("");
+ const cpiTime=Date.parse("2026-12-10T13:30:00Z"),a=el("alert");
+ if(Date.parse(data.updated)<cpiTime){a.hidden=false;a.innerHTML=Date.now()<cpiTime?"<b>Сегодня важный релиз:</b> CPI за ноябрь, 10 декабря в 18:30 по Алматы.":"<b>Внимание:</b> CPI за ноябрь вышел 10 декабря, в этом снимке его ещё нет. Запусти обновление."}
+ else a.hidden=true;
+}
+function renderVol(vol){
+ el("vol-box").innerHTML=[["es","S&P 500 / ES","VIX"],["nq","Nasdaq 100 / NQ","VXN"]].map(([k,name,ix])=>{
+  const d=vol[k]||VOL[k],move=d.v/Math.sqrt(252),sg=x=>(x>0?"+":"")+x.toFixed(1)+"%";
+  const drift=d.drift==null?'<div class="small">Дрейф и реализованная волатильность появятся после первого автообновления на GitHub.</div>':`<div class="row"><span>Дрейф 20 дней, годовых</span><b class="${d.drift>0?"good":"bad"}">${sg(d.drift)}</b></div><div class="row"><span>Реализованная волатильность</span><b>${d.rv.toFixed(1)}%</b></div>`;
+  return `<section class="card"><b>${name}</b><div class="value ${d.v>=25?"bad":d.v<17?"good":"mid"}">${ix} ${d.v.toFixed(2)}</div><div class="small">на ${d.date}</div><div class="row"><span>Ожидаемый ход за день</span><b>±${move.toFixed(2)}%</b></div>${drift}<label>Текущая цена, чтобы перевести в пункты<input inputmode="decimal" data-move="${move}"></label><p class="mid"></p></section>`}).join("");
+}
+el("vol-box").addEventListener("input",e=>{const x=Number(e.target.value.replace(/\s/g,"").replace(",",".")),m=Number(e.target.dataset.move);e.target.parentElement.nextElementSibling.textContent=x>0?`±${(x*m/100).toFixed(0)} пунктов за день`:""});
+renderVol(VOL);
+render(SNAPSHOT);
+const s=document.createElement("script");s.src="data.js?t="+Date.now();
+s.onload=()=>{const d=window.ADIS_DATA;if(d&&Date.parse(d.updated)>Date.parse(SNAPSHOT.updated)){render(d);renderVol(d.vol||VOL)}};
+document.body.appendChild(s);
+
+const from=new Date();from.setFullYear(from.getFullYear()-3);
+el("fred").innerHTML=[["CPIAUCSL","CPI, % г/г","pc1"],["PCEPI","PCE, % г/г","pc1"],["UNRATE","Безработица, %","lin"],["PAYEMS","NFP, тыс. за месяц","chg"],["DFEDTARU","Ставка ФРС (верх), %","lin"],["DGS10","10-летние, %","lin"],["A191RL1Q225SBEA","Рост ВВП, %","lin"],["CES0500000003","Зарплаты, % г/г","pc1"],["M2SL","M2, млрд $","lin"]]
+.map(([id,name,u])=>`<section class="card chart"><b>${name}</b><a href="https://fred.stlouisfed.org/series/${id}" target="_blank" rel="noopener"><img loading="lazy" alt="График: ${name} (открыть на FRED)" src="https://fred.stlouisfed.org/graph/fredgraph.png?id=${id}&transformation=${u}&cosd=${from.toISOString().slice(0,10)}&width=600&height=340"></a></section>`).join("");
+
+function tv(id,name,cfg){
+ const box=el(id),w=document.createElement("div"),sc=document.createElement("script");
+ box.className+=" tradingview-widget-container";w.className="tradingview-widget-container__widget";w.style.height="100%";
+ sc.src="https://s3.tradingview.com/external-embedding/embed-widget-"+name+".js";sc.async=true;
+ sc.textContent=JSON.stringify({colorTheme:"dark",locale:"ru",width:"100%",height:"100%",isTransparent:true,...cfg});
+ box.append(w,sc);
+}
+tv("tv-tape","ticker-tape",{symbols:[{proName:"NASDAQ:QQQ",title:"Nasdaq 100 (QQQ)"},{proName:"AMEX:SPY",title:"S&P 500 (SPY)"},{proName:"BITSTAMP:BTCUSD",title:"Bitcoin"},{proName:"OANDA:XAUUSD",title:"Золото"},{proName:"FX:EURUSD",title:"EUR/USD"}]});
+tv("tv-chart","advanced-chart",{symbol:"NASDAQ:QQQ",interval:"D",theme:"dark",autosize:true});
+tv("tv-heat","stock-heatmap",{dataSource:"NASDAQ100",blockSize:"market_cap_basic",blockColor:"change",grouping:"sector",hasTopBar:false});
+tv("tv-cal","events",{importanceFilter:"0,1",countryFilter:"us"});
+
+const num=id=>{const t=el(id).value.trim().replace(",",".").replace("−","-");return t===""?NaN:Number(t)};
+function surprise(){
+ const f=num("s-f"),a=num("s-a"),k=el("s-ind").value,o=el("s-out");
+ if(!isFinite(f)||!isFinite(a)){o.className="muted";o.textContent="Введи прогноз из календаря и вышедшее число.";return}
+ if(a===f){o.className="mid";o.textContent="Совпало с прогнозом: смотри на детали отчёта и доходность 10-леток.";return}
+ const hi=a>f;
+ const t={inf:hi?["bad","Инфляция выше ожиданий: обычно давление на Nasdaq."]:["good","Инфляция ниже ожиданий: обычно поддержка Nasdaq."],
+ nfp:hi?["mid","Найм сильнее ожиданий: ставка может быть выше, реакция часто смешанная."]:["mid","Найм слабее ожиданий: давление по ставке меньше, но сильный провал пугает рецессией."],
+ un:hi?["mid","Безработица выше: небольшое отклонение смягчает ожидания по ставке, большое пугает."]:["mid","Безработица ниже: экономика крепкая, ставки могут остаться высокими."],
+ wage:hi?["bad","Зарплаты быстрее: риск инфляции, давление."]:["good","Зарплаты медленнее: поддержка."],
+ rate:hi?["bad","Ставка выше ожиданий: давление на Nasdaq."]:["good","Ставка ниже ожиданий: обычно поддержка."]}[k];
+ o.className=t[0];o.textContent=t[1];
+}
+function risk(){
+ const d=num("r-dep"),p=num("r-pct"),s=num("r-stop"),v=num("r-pt"),o=el("r-out");
+ if(![d,p,s,v].every(x=>x>0)){o.textContent="Заполни все поля числами больше нуля.";return}
+ const money=d*p/100,one=s*v,n=Math.floor(money/one*100+1e-9)/100;
+ o.innerHTML=`Риск: <b>$${money.toFixed(2)}</b><br>Объём: <b>${n}</b> контр./лота<br><span class="small">1 контракт с таким стопом рискует $${one.toFixed(2)}${money<one?". Целый контракт превышает твой лимит.":""}</span>`;
+}
+["s-ind","s-f","s-a"].forEach(i=>el(i).addEventListener("input",surprise));
+["r-dep","r-pct","r-stop","r-pt"].forEach(i=>el(i).addEventListener("input",risk));risk();
+const boxes=[...document.querySelectorAll(".c input")];
+const check=()=>{const n=boxes.filter(b=>b.checked).length;el("c-out").textContent=n===boxes.length?"Все пункты отмечены.":`Отмечено ${n} из ${boxes.length}: пока не входи.`};
+boxes.forEach(b=>b.addEventListener("change",check));check();
+</script>
+</body>
+</html>
